@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Fiifi & Liza - Wedding RSVP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Sans:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
+    <style>
+      .material-symbols-outlined {
+        font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+      }
+
+      /* Minimalist base styles */
+      body {
+        background-color: #f8f7f6;
+        color: #1b170e;
+        font-family: "Noto Serif", serif;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+      }
+
+      /* Envelope scene */
+      #envelopeScene {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8f7f6;
+        z-index: 50;
+        transition: opacity 1s ease-out, transform 1s ease-out;
+      }
+
+      #envelopeScene.hidden {
+        opacity: 0;
+        transform: scale(1.1);
+        pointer-events: none;
+      }
+
+      /* Envelope container */
+      #envelopeContainer {
+        position: relative;
+        width: 500px;
+        height: 350px;
+        max-width: 90vw;
+        max-height: 60vh;
+        cursor: pointer;
+      }
+
+      .envelope {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background-color: #ffffff;
+        border: 1px solid #d39e17;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .envelope-flap {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 50%;
+        background-color: #ffffff;
+        border: 1px solid #d39e17;
+        border-bottom: none;
+        border-radius: 8px 8px 0 0;
+        transform-origin: bottom center;
+        transition: transform 1s ease-out;
+      }
+
+      .envelope-flap.open {
+        transform: rotateX(-180deg);
+      }
+
+      .wax-seal {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 80px;
+        height: 80px;
+        background-color: #d39e17;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Noto Serif", serif;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #ffffff;
+        transition: transform 0.3s ease;
+      }
+
+      .wax-seal:hover {
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+
+      .wax-seal.hidden {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+      }
+
+      /* Invitation card */
+      #invitationCard {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: #ffffff;
+        border: 1px solid #d39e17;
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        opacity: 0;
+        transition: opacity 0.8s ease-out 0.5s;
+        pointer-events: none;
+      }
+
+      #invitationCard.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      #invitationCard h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #d39e17;
+        margin-bottom: 1rem;
+      }
+
+      #invitationCard p {
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+      }
+
+      #invitationCard button {
+        background-color: #d39e17;
+        color: #ffffff;
+        border: none;
+        padding: 0.75rem 2rem;
+        border-radius: 4px;
+        font-family: "Noto Sans", sans-serif;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+
+      #invitationCard button:hover {
+        background-color: #b8860b;
+      }
+
+      /* Main content */
+      #mainContent {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 1s ease-out 0.5s;
+      }
+
+      #mainContent.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* Header */
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 2rem;
+        background-color: #f8f7f6;
+        border-bottom: 1px solid #d39e17;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: "Noto Serif", serif;
+        font-weight: 700;
+        font-size: 1.25rem;
+      }
+
+      .deadline {
+        font-family: "Noto Sans", sans-serif;
+        font-size: 0.875rem;
+        color: #1b170e;
+      }
+
+      /* Progress indicator */
+      .progress-indicator {
+        position: fixed;
+        left: 2rem;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 30;
+        display: none;
+      }
+
+      @media (min-width: 768px) {
+        .progress-indicator {
+          display: block;
+        }
+      }
+
+      .progress-bar {
+        width: 4px;
+        height: 200px;
+        background-color: #e5e5e5;
+        border-radius: 2px;
+        position: relative;
+      }
+
+      .progress-fill {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background-color: #d39e17;
+        border-radius: 2px;
+        transition: height 0.3s ease;
+      }
+
+      /* Main content layout */
+      main {
+        padding-top: 5rem;
+        padding-bottom: 4rem;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
+
+      /* Sections */
+      section {
+        background-color: #ffffff;
+        border: 1px solid #d39e17;
+        border-radius: 8px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      .section-title {
+        font-family: "Noto Serif", serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+      }
+
+      /* Form elements */
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      label {
+        display: block;
+        font-family: "Noto Sans", sans-serif;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      textarea,
+      select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #d39e17;
+        border-radius: 4px;
+        font-family: "Noto Sans", sans-serif;
+        font-size: 1rem;
+        background-color: #ffffff;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      input[type="text"]:focus,
+      input[type="email"]:focus,
+      input[type="tel"]:focus,
+      textarea:focus,
+      select:focus {
+        outline: none;
+        border-color: #d39e17;
+        box-shadow: 0 0 0 3px rgba(211, 158, 23, 0.2);
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 100px;
+      }
+
+      /* Radio buttons */
+      .radio-group {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .radio-option {
+        position: relative;
+      }
+
+      .radio-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+      }
+
+      .radio-option label {
+        display: block;
+        padding: 0.75rem 1.5rem;
+        border: 1px solid #d39e17;
+        border-radius: 4px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background-color: #ffffff;
+      }
+
+      .radio-option input[type="radio"]:checked + label {
+        background-color: #d39e17;
+        color: #ffffff;
+      }
+
+      /* Meal cards */
+      .meal-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .meal-card {
+        border: 1px solid #d39e17;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .meal-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+      }
+
+      .meal-content {
+        padding: 1rem;
+      }
+
+      .meal-title {
+        font-family: "Noto Serif", serif;
+        font-size: 1.125rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 2rem;
+        background-color: #d39e17;
+        color: #ffffff;
+        border: none;
+        border-radius: 4px;
+        font-family: "Noto Sans", sans-serif;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+
+      .btn:hover {
+        background-color: #b8860b;
+      }
+
+      .btn:disabled {
+        background-color: #e5e5e5;
+        color: #999999;
+        cursor: not-allowed;
+      }
+
+      /* Hero section */
+      .hero {
+        position: relative;
+        height: 400px;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 2rem;
+      }
+
+      .hero img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .hero-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.4);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        text-align: center;
+        padding: 2rem;
+      }
+
+      .hero h1 {
+        font-family: "Noto Serif", serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+      }
+
+      .hero p {
+        font-size: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      /* Submit section */
+      .submit-section {
+        text-align: center;
+      }
+
+      .submit-section h2 {
+        font-family: "Noto Serif", serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+      }
+
+      .submit-section p {
+        font-size: 0.875rem;
+        color: #666666;
+        margin-bottom: 2rem;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        header {
+          padding: 1rem;
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .meal-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .radio-group {
+          flex-direction: column;
+        }
+
+        main {
+          padding-top: 6rem;
+        }
+
+        .container {
+          padding: 0 1rem;
+        }
+
+        section {
+          padding: 1.5rem;
+        }
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.6s ease-out;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Envelope Scene -->
+    <div id="envelopeScene">
+      <div id="envelopeContainer">
+        <div class="envelope">
+          <div class="envelope-flap" id="envelopeFlap"></div>
+          <div class="wax-seal" id="waxSeal">F&L</div>
+        </div>
+        <div id="invitationCard">
+          <h1>You're Invited!</h1>
+          <p>Join us as we celebrate our special day</p>
+          <div
+            id="countdown"
+            style="
+              font-family: 'Noto Sans', sans-serif;
+              font-weight: 500;
+              color: #d39e17;
+              margin-bottom: 1.5rem;
+            "
+          >
+            <!-- Countdown will be inserted here -->
+          </div>
+          <button id="openRSVP">Open RSVP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="mainContent">
+      <!-- Header -->
+      <header>
+        <div class="logo">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#d39e17" />
+          </svg>
+          Fiifi & Liza
+        </div>
+        <div class="deadline">RSVP by Sep 5, 2024</div>
+      </header>
+
+      <!-- Progress Indicator -->
+      <div class="progress-indicator">
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill" style="height: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <main>
+        <div class="container">
+          <!-- Hero Section -->
+          <section class="hero fade-in">
+            <img
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuBSlOSVvtgRKo4I_SDf-Mj92CSEOwZt7vZX6qNlNjxf6OMypMXDtttna-RRmNoYWIqVXqJViyMftISZISESIjkGZ15w96DhtDbPbJmrHSaHXfL1GsloywicBTrmDw7ON4iH25Q3nDS2eUdRB5tuwL1CoLIj8V8pdLMA3ib5fFRWu0Urmmt3LdvxnXfTL-OG5ycEEzO_GFVKy4wrujk7U1zJ0oXeFulwdicqw6x5usGOH9fiCeGEr-Ze77KwkVIT4XX6woxFNqENRWSl"
+              alt="Wedding celebration"
+            />
+            <div class="hero-overlay">
+              <h1>You are invited to celebrate with us</h1>
+              <p>
+                Kindly confirm your attendance by filling out the form below.
+              </p>
+              <button id="scrollToRSVP" class="btn">Scroll to RSVP</button>
+            </div>
+          </section>
+
+          <!-- Attendance Section -->
+          <section id="attendanceSection" class="fade-in">
+            <h2 class="section-title">Will you be joining us?</h2>
+            <div class="radio-group">
+              <div class="radio-option">
+                <input
+                  type="radio"
+                  id="attending"
+                  name="attendance"
+                  value="Joyfully Attending"
+                  checked
+                />
+                <label for="attending">Joyfully Attending</label>
+              </div>
+              <div class="radio-option">
+                <input
+                  type="radio"
+                  id="declining"
+                  name="attendance"
+                  value="Regretfully Decline"
+                />
+                <label for="declining">Regretfully Decline</label>
+              </div>
+            </div>
+            <div
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem"
+            >
+              <div class="form-group">
+                <label for="firstName">First Name</label>
+                <input
+                  type="text"
+                  id="firstName"
+                  placeholder="Your First Name"
+                />
+              </div>
+              <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <input type="text" id="lastName" placeholder="Your Last Name" />
+              </div>
+            </div>
+          </section>
+
+          <!-- Meal Selection Section -->
+          <section id="mealSection" class="fade-in">
+            <h2 class="section-title">Meal Selection</h2>
+            <div class="meal-grid">
+              <div class="meal-card">
+                <img
+                  class="meal-image"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvF3Bcg2rkObLkZ2l9UZi6n0hSJ0eaC71pj-2n_zdUYL95S0L8vsDZYp2tpdw_pBYmZTk8mV9rtRS2xXF7i9kvJ01sjLvT5vTtDDxbTL_39ybQ-23MoRvCszIWdl3G6bXkAGRNUKybVoqgZPnfBipJfWewWJ84mZTHvxJh3R5V2bTL1SLlUJzQzd8liqlAaxJ85a8CeDuTnW3ZpgkBtGZbSUXTgRNjvrce1Kbl7GVL5ZfAmlHnUD7d7Nj4XRrvcST1L9VpbMXRhzoC"
+                  alt="Pan-Seared Sea Bass"
+                />
+                <div class="meal-content">
+                  <h3 class="meal-title">Pan-Seared Sea Bass</h3>
+                  <select name="meal_choice" class="form-group">
+                    <option value="">Select</option>
+                    <option value="Sea Bass">Sea Bass</option>
+                    <option value="Vegetable Consommé">
+                      Vegetable Consommé
+                    </option>
+                    <option value="Caprese Skewers">Caprese Skewers</option>
+                  </select>
+                </div>
+              </div>
+              <div class="meal-card">
+                <img
+                  class="meal-image"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkFCxLUNA1OF9tblQ2oIDuhSgzLsm9aXjrd-YwKWjzuqGf_eBgN25E9ACENYeNlsfp2OE_rWqFcZ1aLjD-96BrKclKk40Jk7n5lSsJ-p0NrVdAJRCljHphAjnt2CI-Hrl5VETB9WgDXZ_oABbM2_VV0OD4B8omLbd_6nyBfFoJK9nJC0gIKDS0NWQyWVaQX8rbzHWTzGddkUjnzeJuTvIjMA8HC5bA-fvrL-AYwswLqG5oNLX17-6VMbYquFycc5YErrP-A4R2LZ9o"
+                  alt="Grilled Salmon"
+                />
+                <div class="meal-content">
+                  <h3 class="meal-title">Grilled Salmon</h3>
+                  <select name="meal_choice" class="form-group">
+                    <option value="">Select</option>
+                    <option value="Salmon">Grilled Salmon</option>
+                    <option value="Beef Tenderloin">Beef Tenderloin</option>
+                    <option value="Mushroom Risotto">
+                      Mushroom Risotto (V)
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div class="meal-card">
+                <img
+                  class="meal-image"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWqYn31GqLlfbiq-ryAb_LWSMAHGA2EpfioyR7ygfEiplAr8yETWhE9C22DVxkY3ZkuNda0azsL90V5LTYyiUpUH-aM0A--pyOkFI7E6rRt9hzIokI6gCEPc8atL0D68s8oGUfzR90au22XLPkqT0MV1Wr3BXmJQip3rFLhkbXNoIWdWlTo-rxVh_8NN60cwKYzY-0684x0vFJxIkhnbF89n6vTNfNNL3FE-woGJbYSKNwkJKgdJPJf3KCkN4Ka2cD73phP8sOAtT9"
+                  alt="Malva Pudding"
+                />
+                <div class="meal-content">
+                  <h3 class="meal-title">Malva Pudding (V)</h3>
+                  <select name="meal_choice" class="form-group">
+                    <option value="">Select</option>
+                    <option value="Malva Pudding">Malva Pudding</option>
+                    <option value="Chocolate Lava Cake">
+                      Chocolate Lava Cake
+                    </option>
+                    <option value="Fresh Berry Tart">Fresh Berry Tart</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Additional Details Section -->
+          <section id="detailsSection" class="fade-in">
+            <h2 class="section-title">Additional Details</h2>
+            <p
+              style="font-size: 0.875rem; color: #666666; margin-bottom: 1.5rem"
+            >
+              Let us know if you have any special requests or requirements.
+            </p>
+            <div class="form-group">
+              <label for="dietary">Dietary Restrictions</label>
+              <textarea
+                id="dietary"
+                placeholder="e.g., allergies, vegan, gluten-free..."
+                rows="3"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="song">Song Request</label>
+              <input
+                type="text"
+                id="song"
+                placeholder="What song will get you on the dance floor?"
+              />
+            </div>
+          </section>
+
+          <!-- Submit Section -->
+          <section id="submitSection" class="submit-section fade-in">
+            <h2>Seal Your Reply</h2>
+            <p>
+              Once you are happy with your selections, please submit your RSVP.
+            </p>
+            <button id="submitRSVP" class="btn">
+              <span class="material-symbols-outlined">send</span>
+              Submit RSVP
+            </button>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // Elements
+        const envelopeScene = document.getElementById("envelopeScene");
+        const envelopeFlap = document.getElementById("envelopeFlap");
+        const waxSeal = document.getElementById("waxSeal");
+        const invitationCard = document.getElementById("invitationCard");
+        const mainContent = document.getElementById("mainContent");
+        const openRSVP = document.getElementById("openRSVP");
+        const scrollToRSVP = document.getElementById("scrollToRSVP");
+        const submitRSVP = document.getElementById("submitRSVP");
+        const countdown = document.getElementById("countdown");
+        const progressFill = document.getElementById("progressFill");
+
+        // Set deadline date (September 5, 2024)
+        const deadlineDate = new Date("September 5, 2024 23:59:59").getTime();
+
+        // Update countdown function
+        const updateCountdown = () => {
+          const now = new Date().getTime();
+          const distance = deadlineDate - now;
+
+          if (distance < 0) {
+            countdown.textContent = "Deadline Passed";
+            return;
+          }
+
+          const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+          const hours = Math.floor(
+            (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+          );
+          const minutes = Math.floor(
+            (distance % (1000 * 60 * 60)) / (1000 * 60)
+          );
+          const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+          const countdownText = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+          countdown.textContent = countdownText;
+        };
+
+        // Update countdown immediately and then every second
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // Open envelope function
+        const openEnvelope = () => {
+          // Animate envelope flap opening
+          envelopeFlap.classList.add("open");
+          waxSeal.classList.add("hidden");
+
+          // Show invitation card
+          setTimeout(() => {
+            invitationCard.classList.add("show");
+          }, 300);
+
+          // After animation, hide envelope scene and show main content
+          setTimeout(() => {
+            envelopeScene.classList.add("hidden");
+
+            setTimeout(() => {
+              mainContent.classList.add("show");
+            }, 500);
+          }, 2000);
+        };
+
+        // Event listeners for opening envelope
+        waxSeal.addEventListener("click", openEnvelope);
+        openRSVP.addEventListener("click", openEnvelope);
+
+        // Scroll to RSVP section
+        scrollToRSVP.addEventListener("click", () => {
+          document
+            .getElementById("attendanceSection")
+            .scrollIntoView({ behavior: "smooth" });
+        });
+
+        // Update progress bar on scroll
+        const updateProgressBar = () => {
+          const scrollTop = window.scrollY;
+          const docHeight =
+            document.documentElement.scrollHeight - window.innerHeight;
+          const scrollPercent = (scrollTop / docHeight) * 100;
+          progressFill.style.height = `${Math.min(scrollPercent, 100)}%`;
+        };
+
+        window.addEventListener("scroll", updateProgressBar);
+
+        // Submit RSVP function
+        const submitRSVPForm = () => {
+          // Simple success message
+          const successMessage = document.createElement("div");
+          successMessage.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: white;
+                    border: 1px solid #d39e17;
+                    border-radius: 8px;
+                    padding: 2rem;
+                    z-index: 100;
+                    text-align: center;
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                `;
+          successMessage.innerHTML = `
+                    <h2 style="font-family: 'Noto Serif', serif; font-size: 1.5rem; font-weight: 700; color: #d39e17; margin-bottom: 1rem;">Thank You!</h2>
+                    <p style="font-size: 1rem; margin-bottom: 1.5rem;">Your RSVP has been received.</p>
+                    <button class="btn" style="margin: 0;">Close</button>
+                `;
+          document.body.appendChild(successMessage);
+
+          // Close success message
+          successMessage
+            .querySelector("button")
+            .addEventListener("click", () => {
+              successMessage.remove();
+            });
+        };
+
+        submitRSVP.addEventListener("click", submitRSVPForm);
+
+        // Add fade-in animation to sections when they come into view
+        const observerOptions = {
+          root: null,
+          rootMargin: "0px",
+          threshold: 0.1,
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("fade-in");
+            }
+          });
+        }, observerOptions);
+
+        document.querySelectorAll("section").forEach((section) => {
+          observer.observe(section);
+        });
+      });
+    </script>
+  </body>
+</html>
